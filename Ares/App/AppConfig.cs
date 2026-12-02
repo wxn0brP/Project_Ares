@@ -1,9 +1,12 @@
+using System.Reflection;
+
 namespace Ares;
 
 internal static class AppConfig
 {
     public const string ConfigDomain = "https://aresconfig.ct8.pl/";
-    public const string Version = "0.2.6.1";
+
+    public static string Version { get; } = ReadVersion();
 
     public static string Protocol { get; private set; } = "https";
     public static string Domain { get; private set; } = "projektares.tk";
@@ -30,5 +33,20 @@ internal static class AppConfig
         {
             // Keep the defaults when the remote configuration is unavailable.
         }
+    }
+
+    private static string ReadVersion()
+    {
+        string? version = typeof(AppConfig)
+            .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion;
+
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            return "0.0.0.0";
+        }
+
+        int metadataIndex = version.IndexOf('+');
+        return metadataIndex < 0 ? version : version[..metadataIndex];
     }
 }

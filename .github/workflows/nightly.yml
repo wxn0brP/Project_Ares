@@ -30,11 +30,38 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Resolve nightly version
+        id: version
+        shell: pwsh
+        run: |
+          $base = (Select-String -Path "Ares/Ares.csproj" -Pattern "<Version>([^<]+)</Version>").Matches[0].Groups[1].Value
+          $numeric = (($base -split "[^0-9]+") | Where-Object { $_ }) -join "."
+          if ([string]::IsNullOrWhiteSpace($numeric)) {
+            throw "Could not resolve a numeric version from Ares/Ares.csproj."
+          }
+
+          "build=$numeric.${{ github.run_number }}.${{ github.run_attempt }}" >> $env:GITHUB_OUTPUT
+
       - name: Build package
         shell: pwsh
-        run: ./scripts/package.ps1 -Configuration Release -Version nightly
+        run: ./scripts/package.ps1 -Configuration Release -Version nightly -BuildVersion "${{ steps.version.outputs.build }}"
+
+      - name: Create update feed
+        shell: pwsh
+        run: ./scripts/create-update-feed.ps1 -PackageDirectory "dist/Project_Ares-nightly-win-x64" -Destination "dist/update" -Version "${{ steps.version.outputs.build }}"
+
+      - name: Deploy update feed
+        if: github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/update
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "chore: nightly update feed"
 
       - name: Publish nightly release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nightly
@@ -44,6 +71,8 @@ jobs:
             Automatic nightly build from `${{ github.sha }}`.
 
             Built from the `${{ github.ref_name }}` branch.
+
+            Update feed version: `${{ steps.version.outputs.build }}`.
           prerelease: true
           make_latest: false
           files: dist/Project_Ares-nightly-win-x64.zip

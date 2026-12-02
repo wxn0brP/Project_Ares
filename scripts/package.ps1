@@ -7,6 +7,8 @@ param(
 
     [string]$Version = "nightly",
 
+    [string]$BuildVersion = "",
+
     [string]$OutputDirectory = "dist"
 )
 
@@ -21,9 +23,13 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = "nightly"
 }
 
+if (![string]::IsNullOrWhiteSpace($BuildVersion) -and $BuildVersion -notmatch "^\d+(\.\d+)+$") {
+    throw "BuildVersion must be a numeric dotted version, for example 0.2.6.1.42."
+}
+
 $output = Join-Path $repoRoot $OutputDirectory
-$appOutput = Join-Path $output "app"
-$launcherOutput = Join-Path $output "launcher"
+$workOutput = Join-Path $output ".build"
+$libraryOutput = Join-Path $workOutput "library"
 $packageName = "Project_Ares-$Version-$Runtime"
 $packageDirectory = Join-Path $output $packageName
 $archivePath = Join-Path $output "$packageName.zip"
@@ -34,8 +40,8 @@ if (Test-Path $output) {
     Remove-Item $output -Recurse -Force
 }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
-New-Item -ItemType Directory -Path $appOutput -Force | Out-Null
-New-Item -ItemType Directory -Path $launcherOutput -Force | Out-Null
+New-Item -ItemType Directory -Path $workOutput -Force | Out-Null
+New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
 
 dotnet restore Ares.sln
 if ($LASTEXITCODE -ne 0) { throw "Restore failed." }
@@ -43,17 +49,36 @@ if ($LASTEXITCODE -ne 0) { throw "Restore failed." }
 dotnet build Ares.sln -c $Configuration --no-restore
 if ($LASTEXITCODE -ne 0) { throw "Solution build failed." }
 
-dotnet publish Ares/Ares.csproj -c $Configuration -r $Runtime --self-contained true -o $appOutput
-if ($LASTEXITCODE -ne 0) { throw "Ares publish failed." }
-
-dotnet publish Ares_Launcher/Ares_Launcher.csproj -c $Configuration -r $Runtime --self-contained true -o $launcherOutput
+dotnet publish Ares_Launcher/Ares_Launcher.csproj -c $Configuration -r $Runtime --self-contained false `
+    -p:PublishSingleFile=true `
+    -o $packageDirectory
 if ($LASTEXITCODE -ne 0) { throw "Launcher publish failed." }
 
-dotnet build Ares/Ares.csproj -c $Configuration -p:AresLib=true
+Get-ChildItem $packageDirectory -Filter "*.pdb" -File | Remove-Item -Force
+
+$libraryBuild = @(
+    "build",
+    "Ares/Ares.csproj",
+    "-c", $Configuration,
+    "-p:AresLib=true",
+    "-p:CopyLocalLockFileAssemblies=true",
+    "-o", $libraryOutput
+)
+
+if (![string]::IsNullOrWhiteSpace($BuildVersion)) {
+    $libraryBuild += "-p:InformationalVersion=$BuildVersion"
+}
+
+dotnet @libraryBuild
 if ($LASTEXITCODE -ne 0) { throw "Library build failed." }
 
-New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
-Copy-Item (Join-Path $appOutput "*") $packageDirectory -Recurse -Force
+$libraryPath = Join-Path $libraryOutput "Ares_lib.dll"
+if (!(Test-Path $libraryPath)) {
+    throw "Ares_lib.dll was not produced at $libraryPath."
+}
+
+Get-ChildItem $libraryOutput -Filter "*.dll" -File | Copy-Item -Destination $packageDirectory -Force
+Remove-Item $workOutput -Recurse -Force
 
 $dataFiles = @(
     "config.json",
@@ -88,17 +113,10 @@ if (Test-Path $developerMarker) {
     Remove-Item $developerMarker -Force
 }
 
-$libraryPath = Join-Path "Ares" "bin\$Configuration\net8.0-windows\Ares_lib.dll"
-if (!(Test-Path $libraryPath)) {
-    throw "Ares_lib.dll was not produced at $libraryPath."
-}
-Copy-Item $libraryPath $packageDirectory -Force
-
-$launcherPath = Join-Path $launcherOutput "Ares_Launcher.exe"
+$launcherPath = Join-Path $packageDirectory "Ares_Launcher.exe"
 if (!(Test-Path $launcherPath)) {
     throw "Ares_Launcher.exe was not produced at $launcherPath."
 }
-Copy-Item $launcherPath $packageDirectory -Force
 
 $modulesDirectory = Join-Path $packageDirectory "modules"
 New-Item -ItemType Directory -Path $modulesDirectory -Force | Out-Null
