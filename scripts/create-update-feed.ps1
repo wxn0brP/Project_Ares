@@ -105,7 +105,18 @@ foreach ($file in @("license.html", "logo.ico", "logo64.ico")) {
     }
 }
 
+foreach ($dependency in Get-ChildItem $packagePath -Filter "*.dll" -File) {
+    if ($dependency.Name -eq "Ares_lib.dll") {
+        continue
+    }
+    Copy-Item $dependency.FullName $aresDirectory -Force
+    $rootFiles += $dependency.Name
+}
+
 foreach ($dependency in Get-ChildItem (Join-Path $packagePath "modules") -Filter "*.dll" -File) {
+    if ($rootFiles -contains $dependency.Name) {
+        continue
+    }
     Copy-Item $dependency.FullName $aresDirectory -Force
     $rootFiles += $dependency.Name
 }
