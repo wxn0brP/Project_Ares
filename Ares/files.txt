@@ -1,0 +1,7 @@
+license.html
+logo.ico
+logo64.ico
+Acornima.dll
+Jint.dll
+System.Management.dll
+System.Speech.dll

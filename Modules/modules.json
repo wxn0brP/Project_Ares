@@ -1,0 +1,46 @@
+{
+  "modules": [
+    {
+      "name": "AMowi",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "av",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "kalkulator",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "kd",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "parot",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "sysLiczbowe",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    },
+    {
+      "name": "update",
+      "v": "0.3.0",
+      "jest": "true",
+      "mod": "false"
+    }
+  ]
+}

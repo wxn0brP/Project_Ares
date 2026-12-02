@@ -1,0 +1,10 @@
+{
+  "szablony": [
+    {
+      "name": "kalkulator_Dino",
+      "v": "0.0.3",
+      "jest": "true",
+      "mod": "false"
+    }
+  ]
+}
