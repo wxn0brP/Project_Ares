@@ -10,7 +10,7 @@
     <ApplicationIcon Condition="'$(AresLib)' != 'true'">logo64.ico</ApplicationIcon>
     <Name>Ares</Name>
     <Authors>wxn0brP</Authors>
-    <Version>0.2.6.1</Version>
+    <Version>0.2.7</Version>
   </PropertyGroup>
 
   <ItemGroup>
