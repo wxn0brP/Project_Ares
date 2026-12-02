@@ -15,8 +15,6 @@
     ["aplikacja", "برنامج"],
     ["grafika", "الرسومات"],
     ["media","وسائط"],
-    ["strona", "جانب"],
-    ["blog", "مدونة"],
     ["github", "github"],
     ["Login", "تسجيل الدخول"],
     ["Nieudane logowanie", "فشل تسجيلات الدخول"],
@@ -26,7 +24,6 @@
     ["Zaloguj", "تسجيل الدخول"],
     ["Projekt Ares został zainstalowany pomyślnie", "تم تركيب مشروع Ares بنجاح"],
     ["reklama", "إعلان"],
-    ["pełna lista osób", "القائمة الكاملة للأشخاص"],
     ["Wystąpił problem z załadowaniem \nmodułu", "حدثت مشكلة أثناء تحميل \n الوحدة"],
     ["Czy napewno chcesz się wylogować","هل أنت متأكد أنك تريد تسجيل الخروج"],
     ["Czy chcesz też usunąć dane logowania", "هل تريد أيضًا حذف تفاصيل تسجيل الدخول"]

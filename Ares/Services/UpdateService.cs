@@ -172,7 +172,7 @@ internal static class UpdateService
         try
         {
             string libraryUrl = NetworkService
-                .DownloadString(AppConfig.ConfigDomain + "lib.txt")
+                .DownloadString(AppConfig.Url + "lib.txt")
                 .Trim();
             const string temporaryLibrary = "Ares_lib2.dll";
 

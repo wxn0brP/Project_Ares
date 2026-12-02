@@ -53,31 +53,12 @@ internal sealed class InfoForm : Form
             + LanguageService.Get("media")
             + ": <b>Slit</b>"
             + "<hr>"
-            + LanguageService.Get("strona")
-            + ": <a href="
-            + AppConfig.Url
-            + ">"
-            + RemoveProtocol(AppConfig.Url)
-            + "</a>"
-            + newline
-            + LanguageService.Get("blog")
-            + ": <a href="
-            + AppConfig.BlogUrl
-            + ">"
-            + RemoveProtocol(AppConfig.BlogUrl)
-            + "</a>"
-            + newline
             + LanguageService.Get("github")
             + ": <a href="
             + github
             + ">"
             + RemoveProtocol(github)
-            + "</a>"
-            + newline
-            + LanguageService.Get("pełna lista osób")
-            + ": <a href="
-            + AppConfig.Url
-            + "strona/?p=lista> -> link <- </a>";
+            + "</a>";
 
         WebBrowser browser = new()
         {

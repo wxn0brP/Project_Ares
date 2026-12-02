@@ -22,7 +22,6 @@ public sealed partial class SpeechForm : Form
         "Gdzie bluescreenów 6 tam dysk umarł taka smutna wieść",
         "1 bluescreen to nie koniec świata",
         "Dawaj aresa bo nie zdzierżę z tym lindołsem",
-        "Oficjalna strona Projektu Ares to projektares.tk",
         "Jak Mówił Poeta Aresa się kupuje a nie piraci z neta",
     ];
 

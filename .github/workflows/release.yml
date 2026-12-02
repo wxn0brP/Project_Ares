@@ -57,7 +57,9 @@ jobs:
           name: ${{ steps.release.outputs.tag }}
           generate_release_notes: true
           prerelease: ${{ steps.release.outputs.prerelease == 'true' }}
-          files: dist/Project_Ares-${{ steps.release.outputs.package_version }}-win-x64.zip
+          files: |
+            dist/Project_Ares-${{ steps.release.outputs.package_version }}-win-x64.zip
+            dist/Project_Ares-${{ steps.release.outputs.package_version }}-win-x64/Ares_Launcher.exe
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -91,12 +91,17 @@ if (!(Test-Path $libraryPath)) {
 }
 Copy-Item $libraryPath (Join-Path $aresDirectory "Ares_lib.dll") -Force
 
+$launcherPath = Join-Path $packagePath "Ares_Launcher.exe"
+if (Test-Path $launcherPath) {
+    Copy-Item $launcherPath $destinationPath -Force
+}
+
 $rootFiles = @()
-foreach ($logo in @("logo.ico", "logo64.ico")) {
-    $source = Join-Path $packagePath $logo
+foreach ($file in @("license.html", "logo.ico", "logo64.ico")) {
+    $source = Join-Path $packagePath $file
     if (Test-Path $source) {
         Copy-Item $source $aresDirectory -Force
-        $rootFiles += $logo
+        $rootFiles += $file
     }
 }
 

@@ -73,9 +73,13 @@ jobs:
             Built from the `${{ github.ref_name }}` branch.
 
             Update feed version: `${{ steps.version.outputs.build }}`.
+
+            Installer: [Ares_Launcher.exe](https://github.com/wxn0brP/Project_Ares/releases/download/nightly/Ares_Launcher.exe) (requires .NET 8 Desktop Runtime).
           prerelease: true
           make_latest: false
-          files: dist/Project_Ares-nightly-win-x64.zip
+          files: |
+            dist/Project_Ares-nightly-win-x64.zip
+            dist/Project_Ares-nightly-win-x64/Ares_Launcher.exe
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

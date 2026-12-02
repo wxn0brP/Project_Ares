@@ -84,7 +84,20 @@ internal sealed partial class InstallForm
             Size = new Size(width, height),
             ScrollBarsEnabled = true,
         };
-        _browser.Navigate(AppConfig.Url + "polityka/regulamin/index.html");
+
+        string licensePath = Path.Combine(AppContext.BaseDirectory, "license.html");
+        if (File.Exists(licensePath))
+        {
+            _browser.Navigate(new Uri(licensePath).AbsoluteUri);
+        }
+        else
+        {
+            _browser.DocumentText =
+                "<html><head><meta charset=\"UTF-8\"></head><body>"
+                + "<p>Regulamin jest dostępny w repozytorium projektu.</p>"
+                + "</body></html>";
+        }
+
         _browser.Navigating += (_, args) => args.Cancel = true;
 
         Button disagreeButton = CreateButton(

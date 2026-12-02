@@ -28,8 +28,6 @@ internal static class AppBootstrap
         MemoryTimer.AutoReset = true;
         MemoryTimer.Enabled = true;
 
-        AppConfig.Initialize();
-
         string[] args = plusParams.Split("/;/");
         if (TryStartModuleFromPath(args))
         {

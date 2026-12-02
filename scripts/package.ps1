@@ -85,6 +85,7 @@ $dataFiles = @(
     "instaled.txt",
     "meta.txt",
     "Ares.vbs",
+    "license.html",
     "logo.ico",
     "logo64.ico"
 )
