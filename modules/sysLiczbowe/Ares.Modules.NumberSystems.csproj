@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Ares</RootNamespace>
+    <AssemblyName>sysLiczbowe</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Common/ModuleTheme.cs" Link="Common/ModuleTheme.cs" />
+    <Compile Include="../Common/ModuleDarkTitleBar.cs" Link="Common/ModuleDarkTitleBar.cs" />
+  </ItemGroup>
+
+</Project>

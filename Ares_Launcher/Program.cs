@@ -1,82 +1,129 @@
-namespace Ares_Luncher;
-using System;
-using System.IO;
-using System.Net;
-using System.Reflection;
 using System.Diagnostics;
+using System.Net;
 using System.Net.NetworkInformation;
+using System.Reflection;
 
+namespace Ares.Launcher;
 
-static class Program{
+internal static class Program
+{
+    private const string LibraryFile = "Ares_lib.dll";
+    private const string EntryPointType = "Ares.AppEntryPoint";
+
     [STAThread]
-    static void Main(string[] args){
-		ApplicationConfiguration.Initialize();
-        if(args.Length > 1){
-            if(Directory.Exists(args[0])){
-                Directory.SetCurrentDirectory(args[0]);
-                args = args.Skip(1).ToArray();
-            }
-        }
-		if(installAres()) runDll("Ares_lib.dll", "Ares.Program", string.Join("/;/", args));
-    }    
-	
-	public static void runDll(string path, string name, string plusParam=""){
-		if(!File.Exists(path)){
-			MessageBox.Show("Nie udało się odnaleść pliku który jest wymagany w Projekte Ares. Nzawa pliku: "+path);
-			return;
-		}
-		try{
-			byte[] DllData = File.ReadAllBytes(path);
-            var DLL = Assembly.Load(DllData);
-            Type? theType = DLL.GetType(name);
-            if(theType == null) throw new Exception("Get Type null");
-            var function = Activator.CreateInstance(theType);
-            MethodInfo? method = theType.GetMethod("Init");
-            if(method == null) throw new Exception("Get Method null");
-            method.Invoke(function, new object[]{plusParam});
-		}catch(Exception e){
-			MessageBox.Show(
-				"Wystąpił problem! \n\ninformacja developerska:\n"+
-				e
-			);
-		}
-	}
+    private static void Main(string[] args)
+    {
+        Application.SetHighDpiMode(HighDpiMode.SystemAware);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
 
-	public static bool installAres(){
-		if(!File.Exists("Ares_lib.dll")){
-			if(!ping("ct8.pl")){
-				MessageBox.Show("Aby zainstalować Projekt Ares połącz się z Internetem!");
-				return false;
-			}
-            string[] config = downloadString("https://aresconfig.ct8.pl/domena.txt").Split("\n");
-            string lib = downloadString("https://aresconfig.ct8.pl/lib.txt");
-			downloadFile(lib, "Ares_lib.dll");
-			runDll("Ares_lib.dll", "Ares.Program");
-			if(File.Exists("Ares_lib.dll") && !File.Exists("instaled.txt")) File.Delete("Ares_lib.dll");
-			return false;
-		}
-		return true;
-	}
-
-	public static void downloadFile(string server_file, string path_to_file){
-        if(File.Exists(path_to_file)){
-            File.Delete(path_to_file);
+        if (args.Length > 1 && Directory.Exists(args[0]))
+        {
+            Directory.SetCurrentDirectory(args[0]);
+            args = args.Skip(1).ToArray();
         }
-        WebClient webClient = new WebClient();
-        webClient.DownloadFile(server_file, path_to_file);
+
+        if (InstallAres())
+        {
+            RunLibrary(LibraryFile, EntryPointType, string.Join("/;/", args));
+        }
     }
 
-	public static string downloadString(string server_file){
-        WebClient webClient = new WebClient();
-        return webClient.DownloadString(server_file);
+    private static void RunLibrary(string path, string typeName, string plusParams = "")
+    {
+        if (!File.Exists(path))
+        {
+            MessageBox.Show(
+                "Nie udało się odnaleźć pliku wymaganego w Projekcie Ares. Nazwa pliku: "
+                    + path
+            );
+            return;
+        }
+
+        try
+        {
+            byte[] data = File.ReadAllBytes(path);
+            Assembly assembly = Assembly.Load(data);
+            Type type = assembly.GetType(typeName)
+                ?? throw new InvalidOperationException("Get Type null");
+            object? instance = Activator.CreateInstance(type);
+            MethodInfo method = type.GetMethod("Init")
+                ?? throw new InvalidOperationException("Get Method null");
+
+            method.Invoke(instance, [plusParams]);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                "Wystąpił problem!\n\ninformacja developerska:\n" + exception
+            );
+        }
     }
 
-    public static bool ping(string server){
-        try{
-            Ping pinger = new Ping();
-            PingReply reply = pinger.Send(server);
+    private static bool InstallAres()
+    {
+        if (File.Exists(LibraryFile))
+        {
+            return true;
+        }
+
+        if (!Ping("ct8.pl"))
+        {
+            MessageBox.Show("Aby zainstalować Projekt Ares połącz się z Internetem!");
+            return false;
+        }
+
+        string libraryUrl = DownloadString("https://aresconfig.ct8.pl/lib.txt").Trim();
+        DownloadFile(libraryUrl, LibraryFile);
+        RunLibrary(LibraryFile, EntryPointType);
+
+        if (File.Exists(LibraryFile) && !File.Exists("instaled.txt"))
+        {
+            File.Delete(LibraryFile);
+        }
+
+        return false;
+    }
+
+    private static void DownloadFile(string url, string path)
+    {
+        using HttpClient client = new();
+        using HttpResponseMessage response = client.Send(
+            new HttpRequestMessage(HttpMethod.Get, url),
+            HttpCompletionOption.ResponseHeadersRead
+        );
+        response.EnsureSuccessStatusCode();
+
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+
+        using Stream content = response.Content.ReadAsStream();
+        using FileStream file = File.Create(path);
+        content.CopyTo(file);
+    }
+
+    private static string DownloadString(string url)
+    {
+        using HttpClient client = new();
+        using HttpResponseMessage response = client.Send(new HttpRequestMessage(HttpMethod.Get, url));
+        response.EnsureSuccessStatusCode();
+        using Stream content = response.Content.ReadAsStream();
+        using StreamReader reader = new(content);
+        return reader.ReadToEnd();
+    }
+
+    private static bool Ping(string host)
+    {
+        try
+        {
+            using Ping pinger = new();
+            PingReply reply = pinger.Send(host, 3000);
             return reply.Status == IPStatus.Success;
-        }catch{
+        }
+        catch
+        {
             return false;
         }
     }

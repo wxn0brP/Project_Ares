@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+dist/
+TestResults/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Runtime and logs
+ares-error.log
+Ares/dane/
+Ares_Launcher.exe
+Ares_lib.dll
+Ares_lib2.dll
+Ares/modules

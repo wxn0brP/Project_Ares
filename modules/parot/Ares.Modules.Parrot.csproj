@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Ares</RootNamespace>
+    <AssemblyName>parot</AssemblyName>
+  </PropertyGroup>
+
+</Project>

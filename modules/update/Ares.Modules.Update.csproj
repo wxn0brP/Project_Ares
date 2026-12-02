@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Ares</RootNamespace>
+    <AssemblyName>update</AssemblyName>
+  </PropertyGroup>
+
+</Project>

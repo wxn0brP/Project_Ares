@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Ares</RootNamespace>
+    <AssemblyName>kalkulator</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jint" Version="4.18.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Common/ModuleTheme.cs" Link="Common/ModuleTheme.cs" />
+    <Compile Include="../Common/ModuleDarkTitleBar.cs" Link="Common/ModuleDarkTitleBar.cs" />
+    <Compile Include="../Common/TemplateSupport.cs" Link="Common/TemplateSupport.cs" />
+  </ItemGroup>
+
+</Project>
